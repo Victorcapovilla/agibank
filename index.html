@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Retrospectiva Agibank 2026</title>
+<style>
+  /* ===== Fontes oficiais (pasta ./fonts) ===== */
+  @font-face{font-family:"Agibank Sans";src:url("fonts/AgibankSans-ExtraBold.ttf") format("truetype");font-weight:100 899;font-style:normal}
+  @font-face{font-family:"Agibank Sans";src:url("fonts/AgibankSans-Black.ttf") format("truetype");font-weight:900 1000;font-style:normal}
+
+  :root{ /* Paleta oficial Brandbook Agibank v5.0 */
+    --blue:#0064f5; --blue2:#0033b0; --navy:#000f44;
+    --lime:#77df40; --lime2:#C9FF90; --sky:#3AA0FF; --yellow:#FFD600; --soft:rgba(255,255,255,.82);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#02061c;font-family:"Agibank Sans",Arial,Helvetica,sans-serif;color:#fff;
+    -webkit-user-select:none;user-select:none;touch-action:none}
+  /* ===== PALCO 16:9 TRAVADO (1920x1080, escalado por JS) ===== */
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:var(--navy);
+    box-shadow:0 0 120px rgba(0,100,245,.35)}
+  .slide{position:absolute;inset:0;display:none;overflow:hidden}
+  .slide.active{display:block;animation:slideIn .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes slideIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+
+  /* ===== Fundos: azul escuro granulado + gradientes fluidos em movimento ===== */
+  .bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--navy)}
+  .bg i{position:absolute;border-radius:50%;filter:blur(100px);opacity:.8;animation:float 14s ease-in-out infinite alternate}
+  .bg i:nth-child(1){width:900px;height:900px;left:-200px;top:-250px;animation-duration:16s}
+  .bg i:nth-child(2){width:800px;height:800px;right:-150px;bottom:-250px;animation-duration:12s;animation-delay:-4s}
+  .bg i:nth-child(3){width:600px;height:600px;left:40%;top:25%;animation-duration:18s;animation-delay:-8s;opacity:.45}
+  @keyframes float{50%{transform:translate(-120px,140px) scale(.9)}to{transform:translate(160px,90px) scale(1.25)}}
+  .bg::after{content:"";position:absolute;inset:-50%;z-index:3;opacity:.16;mix-blend-mode:overlay;pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation:grain .9s steps(4) infinite}
+  @keyframes grain{25%{transform:translate(-30px,20px)}50%{transform:translate(20px,-40px)}75%{transform:translate(-10px,-20px)}}
+  .th-blue .bg{background:linear-gradient(135deg,#0064f5,#0033b0 70%,#000f44)}
+  .th-blue .bg i:nth-child(1){background:#2f8bff}.th-blue .bg i:nth-child(2){background:#77df40;opacity:.55}.th-blue .bg i:nth-child(3){background:#0064f5}
+  .th-navy .bg{background:linear-gradient(135deg,#000f44,#001a6e)}
+  .th-navy .bg i:nth-child(1){background:#0064f5}.th-navy .bg i:nth-child(2){background:#0033b0}.th-navy .bg i:nth-child(3){background:#77df40;opacity:.22}
+  .th-glow .bg{background:linear-gradient(160deg,#0033b0,#000f44 75%)}
+  .th-glow .bg i:nth-child(1){background:#77df40;opacity:.5}.th-glow .bg i:nth-child(2){background:#0064f5}.th-glow .bg i:nth-child(3){background:#C9FF90;opacity:.2}
+  .th-deep .bg{background:linear-gradient(135deg,#000f44,#0033b0)}
+  .th-deep .bg i:nth-child(1){background:#0064f5}.th-deep .bg i:nth-child(2){background:#77df40;opacity:.4}.th-deep .bg i:nth-child(3){background:#2f8bff;opacity:.35}
+  .glow{position:absolute;left:50%;top:50%;width:1500px;height:1500px;margin:-750px 0 0 -750px;z-index:1;pointer-events:none;opacity:0;
+    background:radial-gradient(circle,rgba(0,100,245,.95),rgba(119,223,64,.25) 45%,transparent 68%)}
+  .slide.active .glow{animation:glowp 3.4s ease-out 2.9s infinite}
+  @keyframes glowp{0%{opacity:0;transform:scale(.4)}30%{opacity:.9}100%{opacity:0;transform:scale(1.25)}}
+  .streaks{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;filter:blur(6px)}
+  .streaks i{position:absolute;left:0;width:1000px;height:46px;border-radius:30px;opacity:.45;background:linear-gradient(90deg,transparent,#0064f5,#77df40,transparent);
+    transform:translateX(-1200px) rotate(-18deg);animation:streak 6s linear infinite;animation-delay:calc(var(--i)*-.75s)}
+  @keyframes streak{to{transform:translateX(2700px) rotate(-18deg)}}
+
+  /* ===== Efeitos que "pipocam" / sobem (reações, +1) ===== */
+  .fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .fx .up{position:absolute;bottom:-180px;animation:floatUp var(--t) linear forwards}
+  @keyframes floatUp{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-1400px) scale(1.1);opacity:0}}
+  .fx .p1{position:absolute;animation:popOne 1.9s cubic-bezier(.3,1.6,.5,1) forwards}
+  @keyframes popOne{0%{transform:scale(0);opacity:0}18%{transform:scale(1);opacity:1}75%{opacity:1;transform:translateY(-24px)}100%{opacity:0;transform:translateY(-70px) scale(.9)}}
+
+  /* ===== Transição: enxurrada de logos das redes ===== */
+  #flood{position:absolute;inset:0;z-index:58;pointer-events:none;overflow:hidden}
+  #flood img{position:absolute;bottom:-300px;border-radius:24%;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:flood var(--t) cubic-bezier(.35,.1,.4,1) forwards}
+  @keyframes flood{0%{transform:translateY(0) rotate(var(--r0))}100%{transform:translateY(-1750px) rotate(var(--r1))}}
+
+  /* ===== Tipografia e blocos ===== */
+  .content{position:absolute;inset:0;z-index:2;padding:110px 120px 120px;display:flex;flex-direction:column;justify-content:center}
+  .center{align-items:center;text-align:center}
+  h2.t{font-size:72px;line-height:1.08;font-weight:900;letter-spacing:-.02em;max-width:1600px}
+  h2.t em{font-style:italic;color:var(--lime2)}
+  .big{font-weight:900;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}
+  .lime{color:var(--lime);font-style:italic}
+  .sub{font-size:34px;color:var(--soft);font-weight:800}
+  .badge{display:inline-block;background:var(--lime);color:var(--navy);font-weight:900;border-radius:14px;padding:6px 36px}
+  /* número + legenda justificada na largura do número */
+  .stack{display:inline-flex;flex-direction:column;align-items:stretch;position:relative}
+  .stack .num{white-space:nowrap;text-align:center}
+  .fitlabel{white-space:nowrap;text-align:center;font-weight:900;color:var(--lime2);line-height:1.1;margin-top:10px;font-size:50px}
+
+  .logoimg{display:block}
+  .card{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);backdrop-filter:blur(6px);border-radius:16px;padding:26px}
+  .row{display:flex;gap:28px}
+
+  /* animações de entrada em camadas */
+  .a{opacity:0}
+  .slide.active .a{animation:rise .8s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--d,0)*1s)}
+  @keyframes rise{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
+  .pop{opacity:0}
+  .slide.active .pop{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0)*1s)}
+  @keyframes pop{0%{opacity:0;transform:scale(0) rotate(-12deg)}100%{opacity:1;transform:scale(1) rotate(-4deg)}}
+  .slide.active .bob{animation:bob 2.6s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(10px) rotate(-3deg)}to{transform:translateY(-14px) rotate(2deg)}}
+  .pulse{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35;transform:scale(1.06)}}
+  .zoom,.fromL,.fromR{opacity:0}
+  .slide.active .zoom{animation:zoomIn 1.2s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--d,0)*1s)}
+  @keyframes zoomIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  .slide.active .fromL{animation:fromL .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--d,0)*1s)}
+  .slide.active .fromR{animation:fromR .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--d,0)*1s)}
+  @keyframes fromL{from{opacity:0;transform:translateX(-300px) rotate(-6deg)}to{opacity:1;transform:none}}
+  @keyframes fromR{from{opacity:0;transform:translateX(300px)}to{opacity:1;transform:none}}
+
+  /* placeholders */
+  .ph{background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 18px,rgba(255,255,255,.03) 18px 36px);border:3px dashed rgba(255,255,255,.55);
+    display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:24px;letter-spacing:.04em;color:rgba(255,255,255,.85);padding:12px;border-radius:14px}
+  .pend{outline:3px dashed #ff4d6d;outline-offset:6px;border-radius:12px} /* destaca [PREENCHER] */
+  img.im{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:14px;display:block}
+
+  /* Tela 7: carrossel de vídeos */
+  .vtrack{display:flex;gap:56px;width:max-content;animation:vmq 38s linear infinite;align-items:flex-end}
+  @keyframes vmq{to{transform:translateX(calc(-50% - 28px))}}
+  .vitem{width:338px;flex:none;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .vitem .plogo{height:64px;width:64px;object-fit:contain;border-radius:18px}
+  .vitem .vbox{width:338px;height:600px;border-radius:17px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:vpulse 2.4s ease-in-out infinite;animation-delay:calc(var(--k)*-.48s)}
+  .vitem video{width:100%;height:100%;object-fit:cover;display:block}
+  @keyframes vpulse{0%,100%{transform:scale(1);box-shadow:0 18px 50px rgba(0,0,0,.45)}50%{transform:scale(1.045);box-shadow:0 0 60px rgba(119,223,64,.45)}}
+
+  /* Tela 8: trends em cards verticais */
+  .tcard{display:flex;flex-direction:column;padding:16px;text-align:left;gap:10px}
+  .tcard .timg{aspect-ratio:4/5;border-radius:14px;overflow:hidden}
+  .tcard .timg img.im{object-position:center}
+  .tcard .mt{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:4px}
+  .tcard .mt small{display:block;opacity:.72;font-size:17px;letter-spacing:.06em}
+  .tcard .mt b{font-size:34px;font-weight:900}
+
+  /* Tela 12: mosaico */
+  .tile{aspect-ratio:1;border-radius:14px;overflow:hidden;opacity:.38;transition:opacity .35s,transform .35s,filter .35s;filter:brightness(.7) saturate(.7)}
+  .tile.on{opacity:1;filter:none;transform:scale(1.28);z-index:3;box-shadow:0 0 40px rgba(119,223,64,.75);position:relative}
+  .tile.lit{opacity:.95;filter:none}
+  /* Tela 13: ranking */
+  .rank{display:flex;align-items:center;gap:24px;padding:13px 6px;border-bottom:2px solid rgba(255,255,255,.2)}
+  .rank .n{font-size:60px;font-weight:900;font-style:italic;color:var(--lime);width:56px;text-align:center}
+  .rank .th{width:118px;height:118px;flex:none;border-radius:16px;overflow:hidden}
+  .rank .nm{font-size:40px;font-weight:900;line-height:1}
+  .rank .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .rank .chips span{font-size:19px;font-weight:800;background:rgba(255,255,255,.12);border-radius:12px;padding:5px 12px;white-space:nowrap}
+  .rank .chips span b{color:var(--lime2);font-weight:900}
+  .rank .pl{width:54px;height:54px;flex:none;border-radius:50%;background:var(--lime);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:22px;padding-left:4px}
+  /* Tela 19: top links */
+  .lk{display:flex;align-items:center;gap:22px;text-align:left;padding:20px 26px}
+  .lk svg{width:84px;height:84px;flex:none}
+  .lk .k{font-size:26px;font-weight:800;opacity:.9}
+  .lk .v{font-size:56px;font-weight:900;color:var(--lime);font-style:italic;line-height:1}
+
+  /* ===== UI global ===== */
+  #progress{position:absolute;top:26px;left:60px;right:60px;z-index:50;display:flex;gap:6px;pointer-events:none}
+  #progress span{flex:1;height:7px;border-radius:5px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
+  #progress span::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .35s}
+  #progress span.done::after{transform:scaleX(1)}
+  #progress span.cur::after{transform:scaleX(1);background:var(--lime)}
+  #footer{position:absolute;left:0;right:0;bottom:0;height:62px;z-index:60;display:flex;align-items:center;justify-content:center;
+    background:rgba(2,6,28,.85);font-size:24px;font-weight:800;color:#fff;letter-spacing:.01em;pointer-events:none;border-top:2px solid rgba(119,223,64,.5)}
+  .navbtn{position:absolute;top:50%;z-index:55;width:84px;height:84px;margin-top:-42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:44px;font-weight:900;cursor:pointer;
+    opacity:.55;transition:.2s;display:flex;align-items:center;justify-content:center;font-family:Arial}
+  .navbtn:hover{opacity:1;background:rgba(255,255,255,.3)}
+  #prev{left:24px} #next{right:24px}
+  #counter{position:absolute;top:44px;right:60px;z-index:50;font-size:22px;font-weight:800;opacity:.7;pointer-events:none}
+  button.cta{font:inherit;font-weight:900;font-size:30px;border-radius:16px;padding:20px 54px;cursor:pointer;background:transparent;color:#fff;border:3px solid rgba(255,255,255,.7)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="progress"></div>
+  <div id="counter"></div>
+  <button class="navbtn" id="prev" aria-label="Voltar">‹</button>
+  <button class="navbtn" id="next" aria-label="Avançar">›</button>
+  <div id="slides"></div>
+  <div id="flood"></div>
+  <div id="footer">*Resultados 100% orgânicos e consolidados até 06/12 comparados com 2025.</div>
+</div>
+
+<script>
+/* =====================================================================
+   DADOS EDITÁVEIS
+   Tudo que for null / vazio aparece como [PREENCHER] (contorno vermelho).
+   Imagens ficam em ./img, vídeos em ./videos, fontes em ./fonts.
+   ===================================================================== */
+const D = {
+  logo: "img/logos/agibank-negativo.png",
+  redes: { instagram:"img/logos/instagram.png", facebook:"img/logos/facebook.png", tiktok:"img/logos/tiktok.png",
+           youtube:"img/logos/youtube.png", kwai:"img/logos/kwai.png" },
+  reacoes: ["img/reacoes/coracao.png","img/reacoes/like.png","img/reacoes/rindo.png","img/reacoes/surpresa.png"],
+
+  // --- Tela 7: conteúdos proprietários (vídeo vertical 9:16, .mp4) ---
+  proprietarios: [
+    {rede:"tiktok", video:"videos/proprietario-tiktok.mp4"},
+    {rede:"tiktok", video:"videos/proprietario-tiktok1b.mp4"},
+    {rede:"kwai",   video:"videos/proprietario-kwai.mp4"},
+    {rede:"tiktok", video:"videos/proprietario-tiktok2b.mp4"},
+    {rede:"outro",  video:"videos/proprietario-bomdia.mp4"},
+    {rede:"tiktok", video:"videos/proprietario-tiktok3b.mp4"},
+  ],
+  // --- Telas 9, 10, 11: pódio ---
+  maisVisto:    {img:"img/campeoes/mais-visto.jpg"},        // 1.035.468 visualizações
+  maisEngajado: {img:"img/campeoes/mais-engajado.jpg", interacoes:21552},
+  maiorAlcance: {img:"img/campeoes/maior-alcance.jpg", alcance:368.9},   // 368.9k de alcance orgânico
+
+  // --- Tela 12: 39 influenciadores ---
+  influs: [
+    ["Barbara Comparato","barbara-comparato"],["Bira","bira"],["Carine Freitas","carine-freitas"],["Cariucha","cariucha"],
+    ["Ceica Carvalho","ceica-carvalho"],["Cesar da Live","cesar-da-live"],["Chris Flores","chris-flores"],["Dani Viana","dani-viana"],
+    ["Ed Gama","ed-gama"],["Edu Futirinhas","edu-futirinhas"],["Edu Guedes","edu-guedes"],["Feijhonys","feijhonys"],
+    ["Fernanda Keulla","fernanda-keulla"],["Gaby Spanic","gaby-spanic"],["Gizelly Bicalho","gizelly-bicalho"],["Gominho","gominho"],
+    ["Gretchen","gretchen"],["Gui Villar","gui-villar"],["Gustavo Beats","gustavo-beats"],["Gustavo Villani","gustavo-villani"],
+    ["Jaqueline","jaqueline"],["John Drops","john-drops"],["Julia Remião","julia-remiao"],["Kellen Lopes","kellen-lopes"],
+    ["Livia Andrade","livia-andrade"],["Lucas Pizane","lucas-pizane"],["Marcia Sensitiva","marcia-sensitiva"],["Marina Freitas","marina-freitas"],
+    ["Mileide Mihaile","mileide-mihaile"],["Nath Barros","nath-barros"],["Patrick Saran","patrick-saran"],["Pedro Lopes","pedro-lopes"],
+    ["Rafael Falino","rafael-falino"],["Regina Volpato","regina-volpato"],["Ronald Richard","ronald-richard"],["Thais","thais"],
+    ["Thay Bilhão","thay-bilhao"],["Thaynara OG","thaynara-og"],["Tia Má","tia-ma"]
+  ].map(([n,f])=>({nome:n,img:`img/influs/${f}.jpg`})),
+
+  // --- Tela 13: Top 5 (dados por influ) ---
+  top5: [
+    {nome:"Thaynara OG",     img:"img/influs/thaynara-og.jpg",     views:"1.9M",   invest:"N/A",   cpv:"N/A",    taxa:"2,9%", cliques:"168", inst:"32", extra:"8 posts collab"},
+    {nome:"Jaqueline",       img:"img/influs/jaqueline.jpg",       views:"607.5k", invest:"R$30k", cpv:"R$0,05", taxa:"3,8%", cliques:"70"},
+    {nome:"Livia Andrade",   img:"img/influs/livia-andrade.jpg",   views:"354.2k", invest:"R$56k", cpv:"R$0,16", taxa:"2,2%", cliques:"53"},
+    {nome:"Mileide Mihaile", img:"img/influs/mileide-mihaile.jpg", views:"258k",   invest:"R$42k", cpv:"R$0,16", taxa:"4,8%", cliques:"463"},
+    {nome:"Fernanda Keulla", img:"img/influs/fernanda-keulla.jpg", views:"77.2k",  invest:"R$13k", cpv:"R$0,17", taxa:"5,8%", cliques:"42"},
+  ],
+  // --- Tela 14 ---
+  instalacoes: 465,          // instalações no app pelos influenciadores
+  cliquesLink: "11.5k",      // cliques no link
+  mockup: "img/mockup-app.png",
+  // --- Tela 16 ---
+  comentarios: 34754, mencoes: 71070,   // PDF: "71.07 menções" -> confirmar 71.070
+  // --- Tela 17: 10 prints / Tela 18: 10 a 15 prints ---
+  printsPositivos: Array.from({length:12},(_,i)=>`img/prints-positivos/${String(i+1).padStart(2,'0')}.jpg`),
+  printsResponding: Array.from({length:10},(_,i)=>`img/prints-responding/${String(i+1).padStart(2,'0')}.jpg`),
+  // --- Tela 19 ---
+  leads: 207188,
+  topLinks: [ ["whatsapp","Contratar um empréstimo",135099], ["fone","Fale conosco",21372], ["app","Baixe o aplicativo",15833] ],
+};
+
+/* ============ helpers ============ */
+const fmt = n => n.toLocaleString('pt-BR');
+const fmtD = (v,dec) => dec ? (+v).toFixed(dec) : fmt(Math.round(v));
+const PEND = (txt='[PREENCHER]') => `<span class="pend">${txt}</span>`;
+function img(src,label,style=''){
+  return src ? `<img class="im" src="${src}" alt="${label.replace(/<[^>]+>/g,' ')}">`
+             : `<div class="ph" style="width:100%;height:100%;${style}">${label}</div>`;
+}
+const rise = to => Math.max(0,to-(to<100?Math.max(1,to*0.025):Math.max(3,Math.round(to*0.025)))); // começa poucos passos abaixo (ex.: 757k -> 776k)
+const cnt = (to,suf='',dur=2200,pre='',dec=0) => to==null ? PEND('[X]') : `<span class="cnt" data-to="${to}" data-suf="${suf}" data-pre="${pre}" data-dur="${dur}" data-dec="${dec}">${pre}${fmtD(rise(to),dec)}${suf}</span>`;
+const hdr = (txt,d=0.1,st='') => `<h2 class="t a" style="--d:${d};${st}">${txt}</h2>`;
+const bgs = '<div class="bg"><i></i><i></i><i></i></div>';
+// número gigante + legenda que se ajusta à mesma largura do número
+const stack = (numHtml,label,size=300,d=.5) => `<div class="stack a" style="--d:${d}"><div class="big num" style="font-size:${size}px">${numHtml}</div><div class="fitlabel"><span>${label}</span></div></div>`;
+const rede = k => `<img src="${D.redes[k]}" alt="${k}" style="height:64px;width:64px;object-fit:contain;border-radius:16px;vertical-align:middle;margin-right:14px">`;
+const ICON = {
+  whatsapp:`<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#25D366"/><g transform="translate(20 20) scale(1.85)" fill="#fff"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.4 11.4 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></g></svg>`,
+  fone:`<svg viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#0064f5"/><g transform="translate(20 20) scale(1.85)" fill="#fff"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.4 11.4 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></g><path d="M58 18l4-6M62 26l7-2M54 14l-1-6" stroke="#FFD600" stroke-width="3" stroke-linecap="round"/></svg>`,
+  app:`<svg viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#0064f5"/><rect x="27" y="16" width="30" height="52" rx="6" fill="none" stroke="#fff" stroke-width="4"/><circle cx="42" cy="36" r="6" fill="#fff"/><path d="M32 54c0-7 4-10 10-10s10 3 10 10z" fill="#fff"/></svg>`
+};
+// ícone "+1 seguidor" (azul claro Agibank)
+const PLUS1 = `<svg viewBox="0 0 120 112" width="100%" height="100%"><path d="M16 0h88a16 16 0 0 1 16 16v54a16 16 0 0 1-16 16H72l-12 18-12-18H16A16 16 0 0 1 0 70V16A16 16 0 0 1 16 0z" fill="#3AA0FF"/><circle cx="38" cy="31" r="12" fill="#fff"/><path d="M18 68c0-14 9-21 20-21s20 7 20 21z" fill="#fff"/><text x="64" y="60" font-size="38" font-weight="900" fill="#fff" font-family="Arial">+1</text></svg>`;
+// gerador de partículas (usa um container .fx dentro da tela)
+// caixas (coordenadas do palco, sem transforms) dos elementos centrais, com folga
+function blockers(el,sel='.content h2, .content .stack, .content .badge',pad=36){
+  return [...el.querySelectorAll(sel)].map(n=>{let x=0,y=0,e=n;while(e&&e!==el){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}
+    return {l:x-pad,t:y-pad,r:x+n.offsetWidth+pad,b:y+n.offsetHeight+pad}});
+}
+const hits=(b,l,t,w,h)=>b.some(r=>l<r.r&&l+w>r.l&&t<r.b&&t+h>r.t);
+function spawner(el, every, make){ const fx=el.querySelector('.fx'); const id=setInterval(()=>{ const n=make(); n.addEventListener('animationend',()=>n.remove()); fx.appendChild(n); },every); return id; }
+
+/* ============ TELAS ============ */
+const S = [];
+const add = (theme, html, hooks={}) => S.push({theme,html,...hooks});
+
+/* 1 — Capa (túnel de linhas radiais / flashback) */
+add('th-navy', `${bgs}
+  <canvas id="tunnel" width="1920" height="1080" style="position:absolute;inset:0;z-index:1"></canvas>
+  <div class="content center" style="z-index:2">
+    <div class="zoom" style="--d:.6;margin-bottom:50px"><img class="logoimg" src="${D.logo}" alt="agibank" style="height:150px"></div>
+    <div class="a big" style="--d:1.1;font-size:128px">Retrospectiva <span class="lime">2026</span></div>
+    <div class="a" style="--d:1.35;font-size:76px;font-weight:900;font-style:italic;color:var(--lime2);margin-top:8px">Redes Sociais</div>
+    <h2 class="t a" style="--d:1.7;margin-top:40px;font-size:48px;font-weight:800">Esse ano as redes sociais do Agibank foram longe!</h2>
+    <div class="pulse" style="margin-top:50px;font-size:30px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--lime2)">▶ Clique para começar</div>
+  </div>`, {
+  enter(el){ const c=el.querySelector('#tunnel').getContext('2d');
+    const rays=Array.from({length:170},()=>({a:Math.random()*Math.PI*2,z:Math.random(),sp:.005+Math.random()*.01,g:Math.random()<.32}));
+    const loop=()=>{ c.clearRect(0,0,1920,1080); c.lineCap='round';
+      rays.forEach(r=>{ r.z-=r.sp; if(r.z<=0){r.z=1;r.a=Math.random()*Math.PI*2}
+        const d1=1250*r.z*r.z, d2=1250*Math.pow(Math.max(r.z-.1,0),2);
+        c.globalAlpha=Math.min(1,r.z*1.5)*.9; c.lineWidth=1+r.z*5;
+        c.strokeStyle=r.g?'#77df40':'#0064f5';
+        c.beginPath(); c.moveTo(960+Math.cos(r.a)*d1*1.5,540+Math.sin(r.a)*d1); c.lineTo(960+Math.cos(r.a)*d2*1.5,540+Math.sin(r.a)*d2); c.stroke(); });
+      this._id=requestAnimationFrame(loop)};
+    loop()}, leave(){cancelAnimationFrame(this._id)} });
+
+/* 2 — Base de seguidores (+1 pipocando em azul claro) */
+add('th-navy', `${bgs}<div class="fx"></div>
+  <div class="content center">
+    ${hdr('Tem gente que <em>gosta muito</em> do nosso papo')}
+    <div style="position:relative;margin-top:20px">
+      ${stack(cnt(776,'k',2200),'seguidores em todas as redes',360)}
+      <div class="badge pop" style="--d:2.4;font-size:90px;position:absolute;right:-390px;top:10px">+33%</div>
+    </div>
+  </div>`, {
+  enter(el){ const B=blockers(el);
+    this._i=spawner(el,260,()=>{ const s=80+Math.random()*90, d=document.createElement('div'); d.className='p1';
+      let l,t,k=0; do{ l=40+Math.random()*(1840-s); t=90+Math.random()*(900-s) }while(hits(B,l,t-70,s,s+70)&&++k<60);
+      if(k>=60) d.style.display='none';
+      d.style.cssText+=`;width:${s}px;height:${s*.93}px;left:${l}px;top:${t}px`; d.innerHTML=PLUS1; return d; }); },
+  leave(){clearInterval(this._i)} });
+
+/* 3 — Crescimento por canal */
+add('th-deep', `${bgs}
+  <div class="content center">
+    ${hdr('Quem nos descobre, <em>fica pra ver mais</em>')}
+    <div class="row" style="margin-top:50px;width:1560px">
+      <div class="card fromL" style="--d:.6;flex:1;padding:50px">
+        <div class="sub" style="font-size:42px;color:#fff">${rede('instagram')}Instagram</div>
+        <div class="big lime" style="font-size:220px">${cnt(97,'%',1800,'+')}</div>
+        <div class="sub">de aumento de seguidores</div>
+      </div>
+      <div class="card fromR" style="--d:1.8;flex:1;padding:50px;background:var(--lime);color:var(--navy)">
+        <div class="sub" style="font-size:42px;color:var(--navy)">${rede('tiktok')}TikTok</div>
+        <div class="big" style="font-size:220px;color:var(--blue2);font-style:italic">${cnt(500,'%',2400,'+')}</div>
+        <div class="sub" style="color:var(--navy)">de aumento de seguidores</div>
+      </div>
+    </div>
+  </div>`);
+
+/* 4 — Visualizações */
+add('th-glow', `${bgs}
+  <div class="content center">
+    ${hdr('Só deu <em>Agi</em> na tela da galera!')}
+    <div style="margin-top:16px">${stack(cnt(21094788,'',2800),'visualizações em todas as redes',290)}</div>
+    <div class="badge pop" style="--d:3;font-size:96px;margin-top:34px">+128%</div>
+  </div>`);
+
+/* 5 — Interações (reações subindo enquanto o número cresce + pulso luminoso) */
+add('th-blue', `${bgs}<div class="glow"></div><div class="fx"></div>
+  <div class="content center">
+    ${hdr('E quando o assunto é engajamento,<br><em>a gente explodiu:</em>')}
+    <div style="margin-top:16px">${stack(cnt(3351934,'',2800),'interações em todas as redes',230)}</div>
+    <div class="badge pop" style="--d:2.9;font-size:100px;margin-top:30px">+1600%</div>
+  </div>`, {
+  enter(el){ const t0=performance.now(), B=blockers(el,undefined,30);
+    const L=Math.min(...B.map(b=>b.l)), Rr=Math.max(...B.map(b=>b.r));   // faixa central ocupada
+    const make=()=>{ const s=56+Math.random()*(Math.min(110,Math.max(0,L-60))-56), im=document.createElement('img'); im.className='up';
+      im.src=D.reacoes[Math.floor(Math.random()*D.reacoes.length)];
+      const left=Math.random()<.5 ? 20+Math.random()*Math.max(0,L-20-s) : Rr+Math.random()*Math.max(0,1900-Rr-s);
+      im.style.cssText=`width:${s}px;height:${s}px;left:${left}px;--t:${3.2+Math.random()*2.4}s;--dx:0px`;
+      return im; };
+    const burst=()=>{ const fast=performance.now()-t0<3600; this._i=setTimeout(()=>{ const n=make(); n.addEventListener('animationend',()=>n.remove()); el.querySelector('.fx').appendChild(n); burst(); }, fast?55:260); };
+    burst(); },
+  leave(){clearTimeout(this._i)} });
+
+/* 6 — Volume de publicações */
+add('th-navy', `${bgs}
+  <div class="streaks">${Array.from({length:9},(_,i)=>`<i style="--i:${i};top:${i*130-60}px"></i>`).join('')}</div>
+  <div class="content center">
+    ${hdr('A gente <em>não parou um segundo</em> no feed:')}
+    <div style="margin-top:20px">${stack(cnt(790,'',2400,'+ de '),'publicações em todas as redes',330)}</div>
+  </div>`);
+
+/* 7 — Conteúdos proprietários: carrossel de vídeos pulsando, logo da rede em cima */
+const vItem=(p,k)=>`<div class="vitem"><div class="vbox" style="--k:${k}"><video src="${p.video}" autoplay muted loop playsinline preload="auto"></video></div></div>`;
+// só os vídeos enviados; repete até cobrir a tela e duplica para o loop não ter buracos
+const VIDS=D.proprietarios.filter(p=>p.video);
+const VSET=Array.from({length:Math.max(1,Math.ceil(1920/(338+56)/Math.max(1,VIDS.length)))*VIDS.length},(_,i)=>VIDS[i%VIDS.length]);
+add('th-deep', `${bgs}
+  <div class="content center" style="padding-top:120px">
+    ${hdr('Cada rede tem seu ritmo<br><em>e a gente dançou conforme a música:</em>',.1,'font-size:64px')}
+    <div class="a" style="--d:.5;width:1920px;overflow:hidden;margin-top:30px;padding:24px 0;position:relative;left:0">
+      <div class="vtrack">${[0,1].map(c=>VSET.map((p,i)=>vItem(p,c*VSET.length+i)).join('')).join('')}</div>
+    </div>
+  </div>`);
+
+/* 8 — Trends (cards na horizontal: conteúdo em cima, título e métricas) */
+const TRENDS=[
+  ['19/08/2026','O emoji que faltava','Carrossel','14.838','29.017','523','1,80%','img/trends/o-emoji-que-faltava.jpg'],
+  ['14/09/2026','Esse é o ponto!','Carrossel','14.818','39.043','485','1,24%','img/trends/esse-e-o-ponto.jpg'],
+  ['14/07/2026','Trend encaixe o cartão do Agibank','Vídeo','13.973','22.813','805','3,53%','img/trends/encaixe-o-cartao.jpg'],
+  ['03/07/2026','Trend Empire State NY','Estático','13.161','23.228','495','2,13%','img/trends/empire-state-ny.jpg']];
+add('th-navy', `${bgs}
+  <div class="content center" style="padding-top:96px;padding-bottom:80px">
+    ${hdr('Se é trend, <em>tem Agibank:</em>',.1,'font-size:60px')}
+    <div class="row" style="width:1560px;margin-top:20px;gap:26px">
+    ${TRENDS.map((t,i)=>`
+      <div class="card tcard a" style="--d:${.5+i*.35};flex:1">
+        <div class="timg">${img(t[7],t[1])}</div>
+        <div style="font-size:28px;font-weight:900;line-height:1.1;min-height:62px">${t[1]}</div>
+        <div class="mt">
+          <div><small>ALCANCE</small><b>${t[3]}</b></div>
+          <div><small>VISUALIZAÇÕES</small><b>${t[4]}</b></div>
+          <div><small>INTERAÇÕES</small><b>${t[5]}</b></div>
+          <div><small>ENGAJAMENTO</small><b style="color:var(--lime);font-style:italic">${t[6]}</b></div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`);
+
+/* 9, 10, 11 — Pódio */
+const podio=(title,obj,bigHtml,label,theme,anim,w=760,h=600)=>add(theme, `${bgs}
+  <div class="content" style="padding-top:130px">
+    ${hdr(title)}
+    <div class="row" style="margin-top:30px;align-items:center;gap:90px">
+      <div class="${anim}" style="--d:.6;width:${w}px;height:${h}px;flex:none;transform-origin:center">${img(obj.img,'[INSERIR FOTO DO CONTEÚDO]')}</div>
+      <div class="a" style="--d:1.1"><div class="big" style="font-size:190px;white-space:nowrap">${bigHtml}</div><div class="sub" style="font-size:56px;margin-top:14px;color:var(--lime2)">${label}</div></div>
+    </div>
+  </div>`);
+podio('O conteúdo que você <em>com certeza viu</em>',D.maisVisto,cnt(1035468,'',2400),'visualizações','th-blue','zoom',560,700);
+podio('O que <em>parou o feed</em> (e os comentários):',D.maisEngajado,
+  D.maisEngajado.interacoes!=null?cnt(D.maisEngajado.interacoes,'',2400):PEND('[X]'),'interações','th-deep','fromL',560,700);
+add('th-glow', `${bgs}
+  <div class="content" style="padding-top:130px">
+    ${hdr('O que <em>furou a bolha</em>')}
+    <div class="row" style="margin-top:30px;align-items:center;gap:90px">
+      <div style="position:relative;width:560px;height:700px;flex:none">
+        <div class="rings" style="position:absolute;left:50%;top:50%"><i></i><i></i><i></i></div>
+        <div class="zoom" style="--d:.5;position:absolute;inset:0">${img(D.maiorAlcance.img,'[INSERIR FOTO DO CONTEÚDO]')}</div>
+      </div>
+      <div class="a" style="--d:1.1"><div class="big" style="font-size:190px;white-space:nowrap">${D.maiorAlcance.alcance!=null?cnt(D.maiorAlcance.alcance,'k',2400,'',1):PEND('[X]')}</div><div class="sub" style="font-size:56px;margin-top:14px;color:var(--lime2)">de alcance orgânico</div></div>
+    </div>
+    <style>.rings i{position:absolute;left:-330px;top:-330px;width:660px;height:660px;border:6px solid var(--lime);border-radius:50%;opacity:0;animation:ring 3.2s ease-out infinite}
+      .rings i:nth-child(2){animation-delay:1s}.rings i:nth-child(3){animation-delay:2s}
+      @keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}</style>
+  </div>`);
+
+/* 12 — Time de influenciadores (mosaico iluminado com as 39 fotos) */
+add('th-navy', `${bgs}
+  <div class="content" style="padding-top:120px">
+    <div class="row" style="align-items:center;gap:70px">
+      <div style="width:600px;flex:none">
+        ${hdr('Escolhemos <em>quem nos representa</em>')}
+        <div class="big lime a" style="--d:.5;font-size:260px;margin-top:20px">${cnt(D.influs.length,'',1800)}</div>
+        <div class="sub a" style="--d:.8;font-size:50px;color:#fff">influs contratados</div>
+        <div class="a" id="iname" style="--d:1;margin-top:26px;font-size:40px;font-weight:900;font-style:italic;color:var(--lime2);min-height:48px"></div>
+      </div>
+      <div class="a" style="--d:.4;flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:14px;padding:22px">
+        ${D.influs.map((p,i)=>`<div class="tile">${img(p.img,p.nome)}</div>`).join('')}
+      </div>
+    </div>
+  </div>`, {
+  enter(el){ const t=[...el.querySelectorAll('.tile')], nm=el.querySelector('#iname');let last=-1;
+    const tick=()=>{ t.forEach(x=>{x.classList.remove('on');x.classList.toggle('lit',Math.random()<.3)});
+      let i; do{i=Math.floor(Math.random()*t.length)}while(i===last); last=i; t[i].classList.add('on'); nm.textContent=D.influs[i].nome };
+    tick(); this._i=setInterval(tick,650)}, leave(){clearInterval(this._i)} });
+
+/* 13 — Top 5 com os dados de cada influ */
+add('th-deep', `${bgs}
+  <div class="content" style="padding-top:105px;padding-bottom:85px">
+    <div class="row" style="align-items:center;gap:70px">
+      <div style="width:470px;flex:none">${hdr('Aquele feat que você não esperava <em>e que deu match:</em>',.1,'font-size:64px')}</div>
+      <div style="flex:1;background:rgba(0,15,68,.55);border-radius:17px;padding:10px 30px" class="a">
+        ${D.top5.map((p,i)=>`
+        <div class="rank a" style="--d:${.6+i*.45};${i==4?'border-bottom:0':''}">
+          <div class="n">${i+1}</div>
+          <div class="th">${img(p.img,p.nome)}</div>
+          <div style="flex:1">
+            <div class="nm">${p.nome}</div>
+            <div class="chips">
+              <span><b>${p.views}</b> views orgânicas</span>
+              <span>Investimento <b>${p.invest}</b></span>
+              <span>CPV <b>${p.cpv}</b></span>
+              <span>Taxa de interação <b>${p.taxa}</b></span>
+              <span><b>${p.cliques}</b> cliques no link</span>
+              ${p.inst?`<span><b>${p.inst}</b> instalações</span>`:''}
+              ${p.extra?`<span>*<b>${p.extra}</b></span>`:''}
+            </div>
+          </div>
+          <div class="pl">▶</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`);
+
+/* 14 — Instalações pelos influenciadores (mockup do app) */
+add('th-glow', `${bgs}
+  <div class="content center">
+    ${hdr('E esse match foi parar <em>direto no celular da galera:</em>')}
+    <div class="row" style="align-items:center;gap:110px;margin-top:30px">
+      <div class="zoom" style="--d:.3"><img class="bob" src="${D.mockup}" alt="App Agibank" style="height:560px;display:block;filter:drop-shadow(0 30px 50px rgba(0,0,0,.5))"></div>
+      <div style="text-align:left">
+        <div class="a" style="--d:.6"><div class="big" style="font-size:300px">${cnt(D.instalacoes,'',2400)}</div>
+          <div style="font-size:54px;font-weight:900;color:var(--lime2);line-height:1.1;margin-top:6px">instalações no app<br>pelos influenciadores</div></div>
+        <div class="a" style="--d:1.4;margin-top:40px;display:flex;align-items:baseline;gap:18px">
+          <span class="big lime" style="font-size:120px">${D.cliquesLink}</span><span class="sub" style="font-size:44px;color:#fff">de cliques no link</span>
+        </div>
+      </div>
+    </div>
+  </div>`);
+
+/* 15 — Ações especiais */
+const ACOES=[['Sorteio Camisa Autografada','115k','191k','8.5k','🎽'],['Igrejinha','185k','263k','977','⛪'],
+  ['Barbearia — Mudança de visual torcedor Santos','19k','33k','1.7k','💈'],['Loja Parintins','3k','19k','685','🏪']];
+add('th-blue', `${bgs}
+  <div class="content center" style="padding-top:120px">
+    ${hdr('Nos desafiamos a ir <em>além do óbvio:</em>')}
+    <div style="width:1600px;margin-top:40px;display:flex;flex-direction:column;gap:22px">
+    ${ACOES.map((a,i)=>`
+      <div class="card fromL" style="--d:${.6+i*.6};display:grid;grid-template-columns:100px 1.8fr repeat(3,1fr);align-items:center;gap:20px;padding:22px 34px;text-align:left">
+        <div style="font-size:64px">${a[4]}</div><div style="font-size:34px;font-weight:900">${a[0]}</div>
+        <div><div style="opacity:.7;font-size:18px">ALCANCE</div><div class="big lime" style="font-size:54px">${a[1]}</div></div>
+        <div><div style="opacity:.7;font-size:18px">VISUALIZAÇÕES</div><div class="big" style="font-size:54px">${a[2]}</div></div>
+        <div><div style="opacity:.7;font-size:18px">INTERAÇÕES</div><div class="big" style="font-size:54px">${a[3]}</div></div>
+      </div>`).join('')}
+    </div>
+  </div>`);
+
+/* 16 — Comentários e menções */
+const bubble=(t)=>`<div style="position:relative;background:#fff;color:var(--navy);border-radius:17px;padding:50px 70px;min-width:720px">${t}<span style="position:absolute;bottom:-34px;left:90px;border:34px solid transparent;border-top-color:#fff;border-bottom:0"></span></div>`;
+add('th-navy', `${bgs}
+  <div class="content center">
+    ${hdr('Estivemos <em>na boca do povo!</em>')}
+    <div class="row" style="margin-top:70px;gap:80px">
+      <div class="fromL" style="--d:.6">${bubble(`<div class="big" style="font-size:150px;color:var(--blue)">${cnt(D.comentarios,'',2200)}</div><div style="font-size:42px;font-weight:900">comentários 💬</div>`)}</div>
+      <div class="fromR" style="--d:1.2">${bubble(`<div class="big" style="font-size:150px;color:var(--blue)">${cnt(D.mencoes,'',2200)}</div><div style="font-size:42px;font-weight:900">menções em todas as redes 📣</div>`)}</div>
+    </div>
+  </div>`);
+
+/* 17 — Prints positivos (mosaico) */
+add('th-glow', `${bgs}
+  <div class="content center" style="padding-top:110px">
+    ${hdr('E quem fala, <em>fala bem!</em>')}
+    <div class="a wall" style="--d:.5">
+      ${[[0,7],[4,1,9],[8,11,2],[5,3,6,10]].map((ix,c)=>{ const col=ix.map(i=>D.printsPositivos[i]).filter(Boolean);   // colunas balanceadas pela altura dos prints
+        const cards=col.map(src=>`<div class="pcard"><img src="${src}" alt="comentário"></div>`).join('');
+        return `<div class="wcol"><div class="wtrack ${c%2?'dn':'up'}" style="animation-duration:${34+c*5}s">${cards}${cards}</div></div>`}).join('')}
+    </div>
+    <style>.wall{display:flex;gap:28px;width:1700px;height:760px;margin-top:30px;overflow:hidden;
+        -webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+      .wcol{flex:1;overflow:hidden}
+      .wtrack{display:flex;flex-direction:column;gap:22px;padding-bottom:22px}
+      .wtrack.up{animation:wup linear infinite}.wtrack.dn{animation:wup linear infinite reverse}
+      @keyframes wup{to{transform:translateY(-50%)}}
+      .pcard{background:#fff;border-radius:17px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+      .pcard img{width:100%;display:block;border-radius:8px}</style>
+  </div>`);
+
+/* 18 — Responding ativo (carrossel contínuo) */
+add('th-deep', `${bgs}
+  <div class="content center" style="padding-top:120px">
+    ${hdr('Lembra daquele hype que você assistiu?<br><em>O Agi também tava lá:</em>',.1)}
+    <div style="width:1920px;overflow:hidden;margin-top:36px;position:relative;left:0">
+      <div class="marq">${[0,1].map(()=>Array.from({length:10},(_,i)=>
+        `<div class="rsp" style="width:384px;height:480px;flex:none">${img(D.printsResponding[i],'[INSERIR PRINT]<br>RESPONDING '+(i+1))}</div>`).join('')).join('')}</div>
+    </div>
+    <style>.marq{display:flex;gap:26px;width:max-content;animation:mq 40s linear infinite}@keyframes mq{to{transform:translateX(calc(-50% - 13px))}}.rsp img.im{object-position:center}</style>
+  </div>`);
+
+/* 19 — Leads + top 3 links mais clicados */
+add('th-blue', `${bgs}
+  <div class="content center" style="padding-top:110px">
+    ${hdr('E não ficou só no like: <em>tudo isso virou negócio!</em>',.1,'font-size:64px')}
+    <div style="margin-top:18px">${stack(cnt(D.leads,'',2600),'leads captados no Linktree',230,.5)}</div>
+    <div class="a" style="--d:1.2;margin-top:34px;font-size:26px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--lime2)">Top 3 links mais clicados</div>
+    <div class="row" style="margin-top:16px;gap:26px;width:1620px;position:relative;z-index:2">
+      ${D.topLinks.map(([ic,k,v],i)=>`<div class="card lk fromR" style="--d:${1.5+i*.35};flex:1">${ICON[ic]}<div><div class="k">${i+1}º · ${k}</div><div class="v">${fmt(v)}</div></div></div>`).join('')}
+    </div>
+    <svg viewBox="0 0 1920 300" style="position:absolute;left:0;bottom:62px;width:1920px;height:300px;z-index:-1;opacity:.5">
+      <path d="M0 290 C 300 280, 500 240, 800 190 S 1400 90, 1920 10" fill="none" stroke="#77df40" stroke-width="10" stroke-linecap="round" stroke-dasharray="2400" stroke-dashoffset="2400"><animate attributeName="stroke-dashoffset" from="2400" to="0" dur="2.6s" fill="freeze"/></path>
+    </svg>
+  </div>`);
+
+/* 20 — Resumo geral */
+const box=(t,v,s='',d=0)=>`<div class="card a" style="--d:${d}"><div style="opacity:.8;font-size:24px;font-weight:900;letter-spacing:.1em;text-transform:uppercase">${t}</div><div class="big lime" style="font-size:80px;margin:8px 0">${v}</div><div style="font-size:26px;font-weight:800">${s}</div></div>`;
+add('th-navy', `${bgs}
+  <div class="content center" style="padding-top:110px">
+    <h2 class="t a" style="--d:.1;font-size:60px">Nosso 2026 nas redes sociais <em>em um só lugar:</em></h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:1680px;margin-top:36px;text-align:left">
+      ${box('Seguidores','776k','+33%',.5)}
+      ${box('Visualizações','21 MM','+128%',.8)}
+      ${box('Interações','3.3 MM','+1600%',1.1)}
+      ${box('Publicações','+ de 790','posts em todas as redes',1.4)}
+      ${box('Influenciadores',D.influs.length,'contratados · '+fmt(D.instalacoes)+' instalações no app',1.7)}
+      ${box('Negócio',fmt(D.leads),'leads captados (Linktree)',2.0)}
+    </div>
+  </div>`);
+
+/* 21 — Encerramento + contagem regressiva */
+add('th-blue', `${bgs}
+  <div class="content center">
+    <div class="a" style="--d:0;margin-bottom:30px"><img class="logoimg" src="${D.logo}" alt="agibank" style="height:90px"></div>
+    <h2 class="t a" style="--d:.1;font-size:84px">2027 promete <em>ainda mais.</em><br>A gente se vê lá!</h2>
+    <div class="row a" style="--d:.7;margin-top:56px;gap:26px">
+      ${['dias','horas','minutos','segundos'].map(u=>`<div class="card" style="min-width:290px"><div class="big lime" data-u="${u}" style="font-size:150px">00</div><div class="sub" style="font-size:32px">${u}</div></div>`).join('')}
+    </div>
+    <button class="cta a" id="rever" style="--d:1.3;margin-top:44px;font-size:26px;padding:14px 40px">↺ Rever Retrospectiva</button>
+  </div>`, {
+  enter(el){ const T=new Date(2027,0,1,0,0,0).getTime(); const f=u=>el.querySelector(`[data-u="${u}"]`);
+    const tick=()=>{ let s=Math.max(0,Math.floor((T-Date.now())/1000));
+      const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
+      f('dias').textContent=String(d).padStart(2,'0');f('horas').textContent=String(h).padStart(2,'0');
+      f('minutos').textContent=String(m).padStart(2,'0');f('segundos').textContent=String(s).padStart(2,'0')};
+    tick(); this._i=setInterval(tick,1000);
+    el.querySelector('#rever').onclick=e=>{e.stopPropagation();go(0)}}, leave(){clearInterval(this._i)} });
+
+/* =====================================================================
+   MOTOR: palco 16:9, navegação 100% manual (sem autoplay)
+   ===================================================================== */
+const stage=document.getElementById('stage'), host=document.getElementById('slides'),
+      prog=document.getElementById('progress'), counter=document.getElementById('counter'), flood=document.getElementById('flood');
+const els=S.map(s=>{const e=document.createElement('section');e.className='slide '+s.theme;host.appendChild(e);
+  prog.appendChild(document.createElement('span'));return e});
+const bars=[...prog.children];
+let cur=-1, rafs=[], busy=false;
+
+function fit(){ const k=Math.min(innerWidth/1920,innerHeight/1080); stage.style.transform=`translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize',fit); fit();
+
+// legenda com a mesma largura do número final
+function fitLabels(root){
+  root.querySelectorAll('.stack').forEach(st=>{
+    const num=st.querySelector('.num'), lab=st.querySelector('.fitlabel'), c=num.querySelector('.cnt');
+    let keep; if(c){ keep=c.textContent; c.textContent=(c.dataset.pre||'')+fmtD(+c.dataset.to,+c.dataset.dec||0)+(c.dataset.suf||''); }
+    const w=(c||num.firstElementChild||num).offsetWidth; if(c) c.textContent=keep;   // offsetWidth ignora transforms (escala do palco)
+    lab.style.fontSize='50px'; const lw=lab.firstElementChild.offsetWidth; lab.style.fontSize=(50*w/lw)+'px';
+  });
+}
+function countUp(root){
+  root.querySelectorAll('.cnt').forEach(el=>{
+    const to=+el.dataset.to,suf=el.dataset.suf||'',pre=el.dataset.pre||'',dur=Math.min(+el.dataset.dur||2000,1900),from=rise(to);
+    const delay=parseFloat(getComputedStyle(el.closest('.a')||el).animationDelay)||0;
+    const t0=performance.now()+delay*1000+300;
+    const step=now=>{const p=Math.min(Math.max((now-t0)/dur,0),1),e=1-Math.pow(1-p,3);
+      el.textContent=pre+fmtD(from+(to-from)*e,+el.dataset.dec||0)+suf; if(p<1) rafs.push(requestAnimationFrame(step))};
+    rafs.push(requestAnimationFrame(step));
+  });
+}
+function show(n){
+  if(cur>=0){ S[cur].leave&&S[cur].leave(); els[cur].classList.remove('active'); els[cur].innerHTML=''; }
+  rafs.forEach(cancelAnimationFrame); rafs=[];
+  cur=n; const e=els[n];
+  e.innerHTML=S[n].html; void e.offsetWidth; e.classList.add('active');   // re-render: animações reiniciam sempre (inclusive ao voltar)
+  fitLabels(e); countUp(e); S[n].enter&&S[n].enter(e);
+  bars.forEach((b,i)=>{b.className=i<n?'done':i===n?'cur':''});
+  counter.textContent=(n+1)+' / '+S.length;
+  document.getElementById('prev').style.visibility=n===0?'hidden':'visible';
+  document.getElementById('next').style.visibility=n===S.length-1?'hidden':'visible';
+}
+// transição da capa: enxurrada de logos das redes
+function logoFlood(){
+  const L=Object.values(D.redes); flood.innerHTML='';
+  for(let i=0;i<110;i++){ const im=document.createElement('img'), s=110+Math.random()*170; im.src=L[i%L.length];
+    im.style.cssText=`width:${s}px;height:${s}px;object-fit:contain;left:${Math.random()*1920-s/2}px;--t:${1+Math.random()*.7}s;--r0:${Math.random()*80-40}deg;--r1:${Math.random()*160-80}deg;animation-delay:${Math.random()*.45}s`;
+    flood.appendChild(im); }
+  setTimeout(()=>flood.innerHTML='',2300);
+}
+function go(n){
+  if(busy||n<0||n>=S.length||n===cur) return;
+  if(cur===0&&n===1){ busy=true; logoFlood(); setTimeout(()=>{show(1);busy=false},800); return; }
+  show(n);
+}
+const next=()=>go(cur+1), prev=()=>go(cur-1);
+
+addEventListener('keydown',e=>{
+  if([' ','ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev()}
+});
+document.getElementById('next').onclick=e=>{e.stopPropagation();next()};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();prev()};
+let sx=0,sy=0,down=false;
+document.body.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;sy=e.clientY});
+document.body.addEventListener('pointerup',e=>{
+  if(!down) return; down=false;
+  if(e.target.closest('button')) return;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)) return dx<0?next():prev();
+  if(Math.abs(dy)>60) return dy<0?next():prev();
+  const r=stage.getBoundingClientRect();
+  (e.clientX-r.left)<r.width*.3?prev():next();
+});
+// espera as fontes carregarem para medir as legendas corretamente
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>show(0));
+</script>
+</body>
+</html>
