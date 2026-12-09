@@ -356,7 +356,11 @@ add('th-navy', `${bgs}
   </div>`);
 
 /* 7 — Conteúdos proprietários: carrossel de vídeos pulsando, logo da rede em cima */
-const vItem=(p,k)=>`<div class="vitem"><div class="vbox" style="--k:${k}"><video src="${p.video}" autoplay muted loop playsinline preload="auto"></video></div></div>`;
+const poster=v=>v.replace(/^videos\/proprietario-(.*)\.mp4$/,'img/pv/$1.jpg');
+const vItem=(p,k)=>`<div class="vitem"><div class="vbox" style="--k:${k}"><video src="${p.video}" poster="${poster(p.video)}" autoplay muted loop playsinline webkit-playsinline preload="auto"></video></div></div>`;
+// garante o play mesmo quando o navegador ignora o autoplay (iPhone em modo economia, Android, etc.)
+function playVideos(el){ el.querySelectorAll('video').forEach(v=>{ v.muted=true; v.defaultMuted=true; v.playsInline=true;
+  const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }); }
 // só os vídeos enviados; repete até cobrir a tela e duplica para o loop não ter buracos
 const VIDS=D.proprietarios.filter(p=>p.video);
 const VSET=Array.from({length:Math.max(1,Math.ceil(1920/(338+56)/Math.max(1,VIDS.length)))*VIDS.length},(_,i)=>VIDS[i%VIDS.length]);
@@ -366,7 +370,11 @@ add('th-deep', `${bgs}
     <div class="a" style="--d:.5;width:1920px;overflow:hidden;margin-top:30px;padding:24px 0;position:relative;left:0">
       <div class="vtrack">${[0,1].map(c=>VSET.map((p,i)=>vItem(p,c*VSET.length+i)).join('')).join('')}</div>
     </div>
-  </div>`);
+  </div>`, {
+  enter(el){ playVideos(el); this._r=()=>playVideos(el);
+    ['pointerdown','touchstart','keydown'].forEach(t=>document.addEventListener(t,this._r,{passive:true}));
+    this._v=()=>{ if(!document.hidden) playVideos(el) }; document.addEventListener('visibilitychange',this._v); },
+  leave(){ ['pointerdown','touchstart','keydown'].forEach(t=>document.removeEventListener(t,this._r)); document.removeEventListener('visibilitychange',this._v); } });
 
 /* 8 — Trends (cards na horizontal: conteúdo em cima, título e métricas) */
 const TRENDS=[
